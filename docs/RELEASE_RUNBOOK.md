@@ -1,6 +1,6 @@
 # Release Runbook
 
-Use this runbook for metadata updates, version bumps, validation, GitHub releases, and CocoaPods publication. Keep command outputs and upstream refs in the pull request so future releases can audit the release decision from code and logs instead of memory.
+Use this runbook for metadata updates, version bumps, validation, GitHub releases, and CocoaPods distribution. Keep command outputs and upstream refs in the pull request so future releases can audit the release decision from code and logs instead of memory.
 
 ## Release Types
 
@@ -145,51 +145,39 @@ Open a pull request that includes:
 - Local validation results.
 - CocoaPods lint results when podspecs or packaging are affected.
 
-Do not publish CocoaPods podspecs until the release commit is merged and the GitHub release/tag exists.
-
 ## GitHub Release
 
-After merge, create the GitHub release for the new version tag. The tag must match each podspec `s.source` tag and `s.version`.
+After merge, create the GitHub release for the new version tag. The tag must match each podspec `s.source` tag and `s.version`. CocoaPods users install from this tag, so a mismatch breaks their installs.
 
-Before publishing, confirm the version alignment from the release checkout:
+Before creating the release, confirm the version alignment from the release checkout:
 
 ```bash
 swift scripts/checkVersionConsistency.swift
 ```
 
-## CocoaPods Publish
+## CocoaPods Distribution
 
-Check the dependency-aware publish plan first:
+CocoaPods Trunk [became read-only on December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) and no longer accepts new podspecs. `2.1.5` is the last version on Trunk. Do not run `swift scripts/publishPodspecs.swift --publish`: Trunk rejects every push, as it did for `2.1.6`.
 
-```bash
-swift scripts/publishPodspecs.swift
-```
+Later versions reach CocoaPods users through the release tag. They point each pod at the tag in their Podfile, as described in the README's CocoaPods section. That makes these checks the CocoaPods part of a release:
 
-Publish missing podspec versions in dependency order:
+- Keep every root `*.podspec` at the release version. `swift scripts/checkVersionConsistency.swift` verifies it.
+- Keep every podspec lint-clean. `swift scripts/publishPodspecs.swift --lint` covers all of them in dependency order, and CI runs the same lint.
+- Say in the release notes that the version is not on Trunk and installs from the Git tag.
 
-```bash
-swift scripts/publishPodspecs.swift --publish
-```
-
-The publish script:
-
-- Discovers all root `*.podspec` files.
-- Parses actual podspec dependencies with `pod ipc spec`.
-- Orders local podspecs so prerequisites publish before dependents.
-- Skips versions that already exist on trunk.
-- Checks trunk visibility after every push.
-- Treats timeout or server errors as inconclusive until `pod trunk info` confirms whether the version exists.
-
-If CocoaPods trunk returns a timeout or internal server error, do not change podspecs as a workaround. Re-run the script; it will skip versions that became visible and retry only missing versions.
+Do not change podspecs to work around the Trunk freeze.
 
 ## Final Verification
 
-After publication, run:
+After creating the release, confirm that the tag resolves to the merged release commit:
 
 ```bash
-swift scripts/publishPodspecs.swift
+git fetch --tags origin
+git rev-parse '<new-version>^{commit}'
 ```
 
-The release is complete only when every podspec version is reported as present on trunk.
+Confirm that the post-merge CI run and a manual Upstream Drift run pass on that commit.
 
-Record any CocoaPods trunk incidents in the release notes or maintenance log when they affected the release process.
+When podspecs, dependencies, or packaging changed, also install from the tag in a scratch project. List the changed pod and every pod it depends on, each with `:git` and `:tag`, and run `pod install`.
+
+The release is complete when the tag, the GitHub release, and these checks agree. Record anything that affected the release process in the release notes.

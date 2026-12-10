@@ -14,7 +14,7 @@ Use the Objective-C API when you need source-compatible legacy integration. Use 
 - Objective-C core remains the source of truth for parsing, formatting, validation, geocoding, and short-number behavior.
 - Swift facade modules provide smaller, task-focused imports for new Swift code.
 - SwiftUI phone input is available as an opt-in module instead of being bundled into the core parser.
-- Swift Package Manager and CocoaPods are both supported.
+- Swift Package Manager and CocoaPods are both supported. CocoaPods releases after 2.1.5 install from Git tags.
 - Metadata updates are tracked against Google libphonenumber with parity checks and review artifacts.
 
 ## Requirements
@@ -71,6 +71,8 @@ For the CocoaPods umbrella facade:
 ```ruby
 pod 'libPhoneNumber-iOS-Swift', '~> 2.1'
 ```
+
+These version requirements resolve to 2.1.5 at most. See [CocoaPods](#cocoapods) for later releases.
 
 Then import the umbrella module as:
 
@@ -167,6 +169,21 @@ pod 'libPhoneNumberShortNumber', '~> 2.1'
 pod 'libPhoneNumberCarrier', '~> 2.1'
 pod 'libPhoneNumberTimeZones', '~> 2.1'
 ```
+
+#### Releases After 2.1.5
+
+CocoaPods Trunk [became read-only on December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) and no longer accepts new podspecs. The version requirements above still install, but they resolve to 2.1.5 at most. To use a later release, point each pod at this repository's Git tag:
+
+```ruby
+libphonenumber = { :git => 'https://github.com/iziz/libPhoneNumber-iOS.git', :tag => '2.1.6' }
+
+pod 'libPhoneNumber-iOS', libphonenumber
+pod 'libPhoneNumber-iOS-SwiftCore', libphonenumber
+```
+
+Replace `2.1.6` with the [latest release](https://github.com/iziz/libPhoneNumber-iOS/releases/latest) tag.
+
+List every pod in the dependency chain this way, not only the one you import. A pod installed from Git still declares its dependencies by version, and Trunk cannot supply versions after 2.1.5. For example, `libPhoneNumber-iOS-SwiftGeocoding` also needs `libPhoneNumber-iOS`, `libPhoneNumber-iOS-SwiftCore`, and `libPhoneNumberGeocoding`. The `s.dependency` lines in each podspec name what it needs.
 
 ### Carthage
 
@@ -503,12 +520,7 @@ swift scripts/testXcodeSchemes.swift
    swift scripts/publishPodspecs.swift --lint
    ```
 5. Open a pull request with upstream version, parity results, and test results.
-6. Create a GitHub release after merge.
-7. Push updated podspecs in dependency order:
-   ```bash
-   swift scripts/publishPodspecs.swift
-   swift scripts/publishPodspecs.swift --publish
-   ```
+6. Create a GitHub release after merge. The release tag is also how CocoaPods users install the version, because CocoaPods Trunk is read-only and no longer accepts podspecs.
 
 ## Contributing
 

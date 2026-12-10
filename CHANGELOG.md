@@ -9,6 +9,13 @@ as described in `docs/RELEASE_RUNBOOK.md`.
 
 ## Unreleased
 
+### Changed
+
+- CocoaPods Trunk became read-only on December 2, 2026, so releases after 2.1.5
+  are not published there. The README now shows how to install later releases
+  from this repository's Git tags, and the release runbook no longer includes a
+  Trunk publish step.
+
 ## 2.1.6
 
 Patch release. Refresh Google libphonenumber metadata from `v9.0.44` to
