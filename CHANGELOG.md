@@ -9,6 +9,16 @@ as described in `docs/RELEASE_RUNBOOK.md`.
 
 ## Unreleased
 
+## 2.1.6
+
+Patch release. Refresh Google libphonenumber metadata from `v9.0.44` to
+`v9.0.45`, including phone-number data for nine regions: Algeria, Argentina,
+Costa Rica, the Dominican Republic, Georgia, Guyana, Honduras, Ireland, and
+Mauritania. Short-number data changes for Costa Rica, and the English
+geocoding data adds one Honduras prefix. Carrier metadata grows from 32,379 to
+32,402 prefix rows. Testing and timezone data are unchanged. See
+`docs/METADATA_UPDATE_LOG.md` for the upstream comparison and validation.
+
 ## 2.1.5
 
 Patch release. Refresh Google libphonenumber metadata from `v9.0.43` to

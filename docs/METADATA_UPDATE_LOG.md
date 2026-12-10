@@ -4,6 +4,34 @@ This file records upstream comparison results for metadata updates. Keep entries
 
 Metadata-only updates should ship as patch releases. Use a minor release only when the update also adds public API, new modules, or additive behavior beyond metadata freshness.
 
+## 2026-12-11: Google libphonenumber v9.0.45
+
+### Scope
+
+- Updated the metadata baseline from `v9.0.44` to `v9.0.45` (`d83a966ea2ce860babec9da1693a0aa822f9f441`).
+- Updated main phone-number data for `AR`, `CR`, `DO`, `DZ`, `GE`, `GY`, `HN`, `IE`, and `MR`. Short-number data changed for `CR`. Testing metadata is identical to the previous baseline.
+- Carrier data contains 32,402 prefix rows (up from 32,379) across 10 locales and 107 mobile-portable regions. The row changes are all English entries under `1809`, `222`, `31`, `592`, `972`, and `995`. The timezone bundle records the new upstream ref and retains its 3,240 prefix rows and 285 unique timezone IDs.
+- Regenerated 34 geocoding databases. The English database adds the Honduras prefix `504275` (El Paraíso). The other 33 databases produced identical SQL dumps and retain their committed bytes.
+- Aligned all four Xcode projects and 13 podspecs to patch version `2.1.6`.
+
+### Upstream Logic And Resource Comparison
+
+- Compared the two tags and found 11 tracked changes: the generated JavaScript phone-number and short-number metadata, `PhoneNumberMetadata.xml`, `ShortNumberMetadata.xml`, six English carrier resources, and `resources/geocoding/en/504.txt`. Tracked JavaScript implementation and test files did not change, so this update ports no logic.
+- The comparison from `v9.0.45` to Google `master` (`7a77e5638a2a`) found zero tracked changes.
+- Scheduled [Upstream Drift run `48458442478`](https://github.com/iziz/libPhoneNumber-iOS/actions/runs/48458442478) reported that `v9.0.45` was available: the metadata freshness job exited with code 2, while the source drift and Google master parity jobs passed.
+
+### Validation
+
+- `swift scripts/updateMetadata.swift v9.0.45 --dry-run` and `swift scripts/updateMetadata.swift v9.0.45` passed. The update's freshness check reported the metadata up to date.
+- `swift scripts/checkMetadataFreshness.swift --fail-on-update` also passed using the baseline from this log.
+- Test parity passed against both `v9.0.45` and `master` with 176 upstream tests and 184 local tests. API parity passed against both refs with 66 upstream methods and 93 local selectors.
+- Decoded the embedded phone-number and short-number data and verified that they match the generated JSON and the declared expanded lengths of 352,053 and 156,531 bytes.
+- SQLite integrity checks passed for the carrier, timezone, and all 34 geocoding databases. The carrier and timezone bundles record `upstream_ref` `v9.0.45`, and the timezone rows are identical to the previous bundle.
+- `swift scripts/updateProjectVersions.swift 2.1.6` passed, including its version consistency check.
+- `swift test` passed under the default and Korean locales, each with 234 XCTest cases and 43 Swift Testing tests. `swift build -c release` passed.
+- `swift scripts/testXcodeSchemes.swift` passed on the iPhone 17 Pro simulator with iOS 26.0. The core, geocoding, and short-number schemes passed 152, 20, and 32 tests, respectively.
+- All 13 CocoaPods specifications passed `pod lib lint --allow-warnings`. `git diff --check` passed.
+
 ## 2026-11-19: Google libphonenumber v9.0.44
 
 ### Scope
