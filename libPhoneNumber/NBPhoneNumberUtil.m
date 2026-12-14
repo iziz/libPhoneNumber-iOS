@@ -2732,6 +2732,9 @@ static NSArray *GEO_MOBILE_COUNTRIES;
  * @return {boolean} NO if the number is a valid vanity number.
  */
 - (BOOL)isAlphaNumber:(NSString * _Nonnull)number {
+  if (number.length > MAX_INPUT_STRING_LENGTH_) {
+    return NO;
+  }
   if ([self isViablePhoneNumber:number] == NO) {
     // Number is too short, or doesn't match the basic phone number pattern.
     return NO;

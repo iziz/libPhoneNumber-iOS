@@ -4136,6 +4136,18 @@ static NSArray *PhoneNumberDescEntryForNationalNumberPattern(NSString *numberPat
   XCTAssertFalse([_aUtil isAlphaNumber:@"+800 1234-1234"]);
 }
 
+- (void)testIsAlphaNumberTooLong {
+  // Over-long input is rejected up front, mirroring MAX_INPUT_STRING_LENGTH in
+  // the Java port. Without the bound, the number below would be accepted: it
+  // is viable and ends with letters.
+  NSString *longDigits = [@"" stringByPaddingToLength:251 withString:@"1" startingAtIndex:0];
+  NSString *tooLong = [longDigits stringByAppendingString:@"FLOWERS"];
+  XCTAssertFalse([_aUtil isAlphaNumber:tooLong]);
+
+  // A long number with no letters is not an alpha number either.
+  XCTAssertFalse([_aUtil isAlphaNumber:longDigits]);
+}
+
 - (void)testGetCountryMobileToken {
   XCTAssertEqualObjects(
       @"1", [_aUtil getCountryMobileTokenFromCountryCode:[[_aUtil getCountryCodeForRegion:@"MX"]

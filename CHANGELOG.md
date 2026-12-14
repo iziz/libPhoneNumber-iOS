@@ -16,6 +16,12 @@ as described in `docs/RELEASE_RUNBOOK.md`.
   from this repository's Git tags, and the release runbook no longer includes a
   Trunk publish step.
 
+### Fixed
+
+- `isAlphaNumber:` returns `NO` for input longer than 250 characters instead of
+  accepting an over-long vanity number. This follows Google's
+  [input length bound](https://github.com/google/libphonenumber/pull/4119).
+
 ## 2.1.6
 
 Patch release. Refresh Google libphonenumber metadata from `v9.0.44` to
