@@ -9,6 +9,13 @@ as described in `docs/RELEASE_RUNBOOK.md`.
 
 ## Unreleased
 
+## 2.1.7
+
+Patch release. Bound the input length in `isAlphaNumber:`, following Google's
+upstream fix. Metadata stays at Google libphonenumber `v9.0.45`. This is the
+second release that installs through CocoaPods from the Git tag instead of
+Trunk.
+
 ### Changed
 
 - CocoaPods Trunk became read-only on December 2, 2026, so releases after 2.1.5
