@@ -9,6 +9,26 @@ as described in `docs/RELEASE_RUNBOOK.md`.
 
 ## Unreleased
 
+## 2.1.8
+
+Patch release. Refresh Google libphonenumber metadata from `v9.0.45` to
+`v9.0.46`, including phone-number data for 13 regions: Austria, Brazil,
+Germany, Guadeloupe, Iran, the Isle of Man, Monaco, Norway, Pakistan, Saint
+Barthélemy, Saint Martin, Taiwan, and Türkiye. Carrier metadata grows from
+32,402 to 32,422 prefix rows. One Australian prefix changes in the English
+geocoding data and is added to the timezone data. Short-number data is
+unchanged. See `docs/METADATA_UPDATE_LOG.md` for the upstream comparison and
+validation.
+
+### Fixed
+
+- `NBAsYouTypeFormatter` keeps formatting when an international or national
+  prefix is recognized late and the remaining digits immediately match a single
+  format. Previously the next digit could drop the formatting too early and
+  make `getRememberedPosition` return the unformatted position. This follows
+  Google's
+  [empty-template fix](https://github.com/google/libphonenumber/pull/4124).
+
 ## 2.1.7
 
 Patch release. Bound the input length in `isAlphaNumber:`, following Google's

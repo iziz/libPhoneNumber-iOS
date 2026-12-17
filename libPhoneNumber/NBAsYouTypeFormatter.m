@@ -1194,9 +1194,12 @@ static const NSUInteger NBMinLeadingDigitsLength = 3;
     self.lastMatchPosition_ = digitPatternStart;
     return [tempTemplate substringWithRange:NSMakeRange(0, self.lastMatchPosition_ + 1)];
   } else {
-    if (self.possibleFormats_.count == 1) {
+    if (self.possibleFormats_.count == 1 && formattingTemplate.length > 0) {
       // More digits are entered than we could handle, and there are no other
-      // valid patterns to try.
+      // valid patterns to try. When formattingTemplate is empty (e.g. after
+      // extracting a prefix and returning early on an exact match), leave
+      // ableToFormat_ set so the caller can match or build a template for the
+      // remaining pattern.
       self.ableToFormat_ = NO;
     }  // else, we just reset the formatting pattern.
     self.currentFormattingPattern_ = @"";

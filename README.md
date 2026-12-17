@@ -175,13 +175,13 @@ pod 'libPhoneNumberTimeZones', '~> 2.1'
 CocoaPods Trunk [became read-only on December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) and no longer accepts new podspecs. The version requirements above still install, but they resolve to 2.1.5 at most. To use a later release, point each pod at this repository's Git tag:
 
 ```ruby
-libphonenumber = { :git => 'https://github.com/iziz/libPhoneNumber-iOS.git', :tag => '2.1.7' }
+libphonenumber = { :git => 'https://github.com/iziz/libPhoneNumber-iOS.git', :tag => '2.1.8' }
 
 pod 'libPhoneNumber-iOS', libphonenumber
 pod 'libPhoneNumber-iOS-SwiftCore', libphonenumber
 ```
 
-Replace `2.1.7` with the [latest release](https://github.com/iziz/libPhoneNumber-iOS/releases/latest) tag.
+Replace `2.1.8` with the [latest release](https://github.com/iziz/libPhoneNumber-iOS/releases/latest) tag.
 
 List every pod in the dependency chain this way, not only the one you import. A pod installed from Git still declares its dependencies by version, and Trunk cannot supply versions after 2.1.5. For example, `libPhoneNumber-iOS-SwiftGeocoding` also needs `libPhoneNumber-iOS`, `libPhoneNumber-iOS-SwiftCore`, and `libPhoneNumberGeocoding`. The `s.dependency` lines in each podspec name what it needs.
 
