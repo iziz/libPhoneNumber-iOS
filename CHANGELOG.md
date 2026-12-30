@@ -9,6 +9,16 @@ as described in `docs/RELEASE_RUNBOOK.md`.
 
 ## Unreleased
 
+### Fixed
+
+- `formatNumberForMobileDialing:regionCallingFrom:withFormatting:error:` follows
+  Google's current
+  [rules](https://github.com/google/libphonenumber/blob/v9.0.46/javascript/i18n/phonenumbers/phonenumberutil.js#L2038).
+  Short numbers such as `911` are no longer turned into `+1 911`, Colombian
+  landlines no longer get the retired `03` prefix, and Chilean and Uzbek numbers
+  are returned in international format when dialed at home. Short and invalid
+  numbers now return an empty string when dialed from another country.
+
 ## 2.1.8
 
 Patch release. Refresh Google libphonenumber metadata from `v9.0.45` to
