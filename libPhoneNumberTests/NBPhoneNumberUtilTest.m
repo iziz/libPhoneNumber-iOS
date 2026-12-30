@@ -1275,6 +1275,24 @@ static NSArray *PhoneNumberDescEntryForNationalNumberPattern(NSString *numberPat
                                                              regionCallingFrom:@"US"
                                                                 withFormatting:NO]);
 
+  // Test whether Uzbek phone numbers are returned in international format even
+  // when dialled from same region or other regions.
+  NBPhoneNumber *uzFixedLine = [[NBPhoneNumber alloc] init];
+  uzFixedLine.countryCode = @998;
+  uzFixedLine.nationalNumber = @612201234;
+  XCTAssertEqualObjects(@"+998612201234", [_aUtil formatNumberForMobileDialing:uzFixedLine
+                                                             regionCallingFrom:@"UZ"
+                                                                withFormatting:NO]);
+  NBPhoneNumber *uzMobile = [[NBPhoneNumber alloc] init];
+  uzMobile.countryCode = @998;
+  uzMobile.nationalNumber = @950123456;
+  XCTAssertEqualObjects(@"+998950123456", [_aUtil formatNumberForMobileDialing:uzMobile
+                                                             regionCallingFrom:@"UZ"
+                                                                withFormatting:NO]);
+  XCTAssertEqualObjects(@"+998950123456", [_aUtil formatNumberForMobileDialing:uzMobile
+                                                             regionCallingFrom:@"US"
+                                                                withFormatting:NO]);
+
   // Non-geographical numbers should always be dialed in international format.
   XCTAssertEqualObjects(@"+80012345678",
                         [_aUtil formatNumberForMobileDialing:self.internationalTollFreeNumber
@@ -1284,6 +1302,56 @@ static NSArray *PhoneNumberDescEntryForNationalNumberPattern(NSString *numberPat
                         [_aUtil formatNumberForMobileDialing:self.internationalTollFreeNumber
                                            regionCallingFrom:@"UN001"
                                               withFormatting:NO]);
+
+  // Test that a short number is formatted correctly for mobile dialing within
+  // the region, and is not diallable from outside the region.
+  NBPhoneNumber *deShortNumber = [[NBPhoneNumber alloc] init];
+  deShortNumber.countryCode = @49;
+  deShortNumber.nationalNumber = @123;
+  XCTAssertEqualObjects(@"123", [_aUtil formatNumberForMobileDialing:deShortNumber
+                                                   regionCallingFrom:@"DE"
+                                                      withFormatting:NO]);
+  XCTAssertEqualObjects(@"", [_aUtil formatNumberForMobileDialing:deShortNumber
+                                                regionCallingFrom:@"IT"
+                                                   withFormatting:NO]);
+
+  // Test the special logic for NANPA countries, for which regular length phone
+  // numbers are always output in international format, but short numbers are in
+  // national format.
+  XCTAssertEqualObjects(@"+16502530000", [_aUtil formatNumberForMobileDialing:self.usNumber
+                                                            regionCallingFrom:@"US"
+                                                               withFormatting:NO]);
+  XCTAssertEqualObjects(@"+16502530000", [_aUtil formatNumberForMobileDialing:self.usNumber
+                                                            regionCallingFrom:@"CA"
+                                                               withFormatting:NO]);
+  XCTAssertEqualObjects(@"+16502530000", [_aUtil formatNumberForMobileDialing:self.usNumber
+                                                            regionCallingFrom:@"BR"
+                                                               withFormatting:NO]);
+  NBPhoneNumber *usShortNumber = [[NBPhoneNumber alloc] init];
+  usShortNumber.countryCode = @1;
+  usShortNumber.nationalNumber = @911;
+  XCTAssertEqualObjects(@"911", [_aUtil formatNumberForMobileDialing:usShortNumber
+                                                   regionCallingFrom:@"US"
+                                                      withFormatting:NO]);
+  XCTAssertEqualObjects(@"", [_aUtil formatNumberForMobileDialing:usShortNumber
+                                                regionCallingFrom:@"CA"
+                                                   withFormatting:NO]);
+  XCTAssertEqualObjects(@"", [_aUtil formatNumberForMobileDialing:usShortNumber
+                                                regionCallingFrom:@"BR"
+                                                   withFormatting:NO]);
+
+  // Test that the Australian emergency number 000 is formatted correctly.
+  NBPhoneNumber *auShortNumber = [[NBPhoneNumber alloc] init];
+  auShortNumber.countryCode = @61;
+  auShortNumber.nationalNumber = @0;
+  auShortNumber.italianLeadingZero = YES;
+  auShortNumber.numberOfLeadingZeros = @2;
+  XCTAssertEqualObjects(@"000", [_aUtil formatNumberForMobileDialing:auShortNumber
+                                                   regionCallingFrom:@"AU"
+                                                      withFormatting:NO]);
+  XCTAssertEqualObjects(@"", [_aUtil formatNumberForMobileDialing:auShortNumber
+                                                regionCallingFrom:@"NZ"
+                                                   withFormatting:NO]);
 }
 
 - (void)testFormatByPattern {

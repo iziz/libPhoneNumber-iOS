@@ -67,7 +67,6 @@ const static NSUInteger MAX_NUMBER_OF_LEADING_ZEROS_ = 10;
 static NSString *VALID_PUNCTUATION =
     @"-x‐-―−ー－-／ ­​⁠　()（）［］.\\[\\]/~⁓∼～";
 
-static NSString *COLOMBIA_MOBILE_TO_FIXED_LINE_PREFIX = @"3";
 static NSString *PLUS_SIGN = @"+";
 static NSString *STAR_SIGN = @"*";
 static NSString *RFC3966_EXTN_PREFIX = @";ext=";
@@ -1488,17 +1487,14 @@ static NSArray *GEO_MOBILE_COUNTRIES;
   numberNoExt.extension = @"";
 
   NSString *regionCode = [self getRegionCodeForCountryCode:countryCallingCode];
+  NBEPhoneNumberType numberType = [self getNumberType:numberNoExt];
+  BOOL isValidNumber = (numberType != NBEPhoneNumberTypeUNKNOWN);
   if ([regionCallingFrom isEqualToString:regionCode]) {
-    NBEPhoneNumberType numberType = [self getNumberType:numberNoExt];
     BOOL isFixedLineOrMobile = (numberType == NBEPhoneNumberTypeFIXED_LINE) ||
                                (numberType == NBEPhoneNumberTypeMOBILE) ||
                                (numberType == NBEPhoneNumberTypeFIXED_LINE_OR_MOBILE);
     // Carrier codes may be needed in some countries. We handle this here.
-    if ([regionCode isEqualToString:@"CO"] && numberType == NBEPhoneNumberTypeFIXED_LINE) {
-      formattedNumber =
-          [self formatNationalNumberWithCarrierCode:numberNoExt
-                                        carrierCode:COLOMBIA_MOBILE_TO_FIXED_LINE_PREFIX];
-    } else if ([regionCode isEqualToString:@"BR"] && isFixedLineOrMobile) {
+    if ([regionCode isEqualToString:@"BR"] && isFixedLineOrMobile) {
       formattedNumber = [NBMetadataHelper hasValue:numberNoExt.preferredDomesticCarrierCode]
                             ? [self formatNationalNumberWithPreferredCarrierCode:numberNoExt
                                                              fallbackCarrierCode:@""]
@@ -1507,12 +1503,24 @@ static NSArray *GEO_MOBILE_COUNTRIES;
       // carrier code when called within Brazil. Without that, most of the
       // carriers won't connect the call. Because of that, we return an
       // empty string here.
+    } else if (countryCallingCode.unsignedIntegerValue == NANPA_COUNTRY_CODE_) {
+      // For NANPA countries, we output international format for numbers that
+      // can be dialed internationally, since that always works, except for
+      // numbers which might potentially be short numbers, which are always
+      // dialled in national format.
+      NBPhoneMetaData *regionMetadata = [self.helper getMetadataForRegion:regionCallingFrom];
+      if ([self canBeInternationallyDialled:numberNoExt] &&
+          [self validateNumberLength:[self getNationalSignificantNumber:numberNoExt]
+                            metadata:regionMetadata] != NBEValidationResultTOO_SHORT) {
+        formattedNumber = [self format:numberNoExt numberFormat:NBEPhoneNumberFormatINTERNATIONAL];
+      } else {
+        formattedNumber = [self format:numberNoExt numberFormat:NBEPhoneNumberFormatNATIONAL];
+      }
     } else {
-      // For NANPA countries, non-geographical countries, and Mexican fixed
-      // line and mobile numbers, we output international format for numbersi
+      // For non-geographical countries, and Mexican, Chilean and Uzbek fixed
+      // line and mobile numbers, we output international format for numbers
       // that can be dialed internationally as that always works.
-      if ((countryCallingCode.unsignedIntegerValue == NANPA_COUNTRY_CODE_ ||
-           [regionCode isEqualToString:NB_REGION_CODE_FOR_NON_GEO_ENTITY] ||
+      if (([regionCode isEqualToString:NB_REGION_CODE_FOR_NON_GEO_ENTITY] ||
            // MX fixed line and mobile numbers should always be formatted in
            // international format, even when dialed within MX. For national
            // format to work, a carrier code needs to be used, and the correct
@@ -1520,14 +1528,29 @@ static NSArray *GEO_MOBILE_COUNTRIES;
            // same local area. It is trickier to get that to work correctly than
            // using international format, which is tested to work fine on all
            // carriers.
-           ([regionCode isEqualToString:@"MX"] && isFixedLineOrMobile)) &&
+           // CL fixed line numbers need the national prefix when dialing in the
+           // national format, but don't have it when used for display. The
+           // reverse is true for mobile numbers. As a result, we output them in
+           // the international format to make it work.
+           // UZ mobile and fixed-line numbers have to be formatted in
+           // international format or prefixed with special codes like 03, 04
+           // (for fixed-line) and 05 (for mobile) for dialling successfully
+           // from mobile devices. As we do not have complete information on
+           // special codes and to be consistent with formatting across all
+           // phone types we return the number in international format here.
+           (([regionCode isEqualToString:@"MX"] || [regionCode isEqualToString:@"CL"] ||
+             [regionCode isEqualToString:@"UZ"]) &&
+            isFixedLineOrMobile)) &&
           [self canBeInternationallyDialled:numberNoExt]) {
         formattedNumber = [self format:numberNoExt numberFormat:NBEPhoneNumberFormatINTERNATIONAL];
       } else {
         formattedNumber = [self format:numberNoExt numberFormat:NBEPhoneNumberFormatNATIONAL];
       }
     }
-  } else if ([self canBeInternationallyDialled:numberNoExt]) {
+  } else if (isValidNumber && [self canBeInternationallyDialled:numberNoExt]) {
+    // We assume that short numbers are not diallable from outside their region,
+    // so if a number is not a valid regular length phone number, we treat it as
+    // if it cannot be internationally dialled.
     return withFormatting ? [self format:numberNoExt numberFormat:NBEPhoneNumberFormatINTERNATIONAL]
                           : [self format:numberNoExt numberFormat:NBEPhoneNumberFormatE164];
   }
